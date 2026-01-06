@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emerald Dental Lab | Pro System 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root { --primary: #0a5c44; --secondary: #148f6c; --bg: #f0f4f3; --white: #ffffff; --text: #2d3436; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 0; color: var(--text); line-height: 1.6; }
+        
+        .no-print { padding: 20px; max-width: 1200px; margin: auto; }
+        
+        /* Header */
+        .main-header { background: var(--primary); color: white; padding: 30px; border-radius: 0 0 30px 30px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .main-header h1 { margin: 0; font-size: 35px; letter-spacing: 2px; text-transform: uppercase; }
+        .main-header p { margin: 10px 0 0; opacity: 0.9; font-weight: 300; }
+
+        /* Cards */
+        .card { background: var(--white); border-radius: 15px; padding: 25px; box-shadow: 0 8px 30px rgba(0,0,0,0.05); margin-bottom: 25px; transition: 0.3s; border: 1px solid rgba(10,92,68,0.1); }
+        .card:hover { transform: translateY(-5px); }
+        h3 { color: var(--primary); border-right: 4px solid var(--primary); padding-right: 15px; margin-bottom: 20px; }
+
+        /* Form Layout */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 14px; box-sizing: border-box; transition: 0.3s; outline: none; }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(10,92,68,0.1); }
+
+        /* Buttons */
+        .btn { padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; font-size: 14px; }
+        .btn-add { background: var(--primary); color: white; }
+        .btn-add:hover { background: var(--secondary); transform: scale(1.05); }
+        .btn-print { background: #3498db; color: white; }
+        .btn-backup { background: #9b59b6; color: white; }
+
+        /* Doctor Chips */
+        .doctor-container { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .doc-chip { background: #e8f3ef; color: var(--primary); padding: 8px 18px; border-radius: 25px; cursor: pointer; font-weight: bold; border: 1px solid var(--primary); transition: 0.3s; }
+        .doc-chip:hover { background: var(--primary); color: white; }
+        .doc-chip.active { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(10,92,68,0.3); }
+
+        /* Table Style */
+        .table-container { overflow-x: auto; background: white; border-radius: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th { background: #f8faf9; color: var(--primary); padding: 18px; border-bottom: 2px solid var(--primary); }
+        td { padding: 15px; border-bottom: 1px solid #f1f1f1; text-align: center; }
+        tr:last-child td { border: none; }
+        .total-row { background: #f8faf9; font-size: 1.2rem; font-weight: bold; color: var(--primary); }
+
+        /* Welcome Message */
+        .footer-welcome { text-align: center; padding: 40px; color: var(--primary); font-size: 1.2rem; font-weight: bold; }
+
+        /* Printing */
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white; padding: 0; }
+            .card { box-shadow: none; border: none; padding: 0; }
+            .thanks-note { display: block !important; text-align: center; margin-top: 50px; font-size: 1.3rem; color: #000; border-top: 2px dashed #000; padding-top: 20px; }
+            table { border: 1px solid #000; }
+            th, td { border: 1px solid #000; color: #000 !important; }
+        }
+        .print-only { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <div class="main-header">
+        <h1>Emerald Dental Lab</h1>
+        <p><i class="fas fa-location-dot"></i> الموصل - حي الأمن | نظام الإدارة الذكي 2026</p>
+    </div>
+
+    <div class="card">
+        <h3><i class="fas fa-user-doctor"></i> إدارة سجل الأطباء</h3>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <input type="text" id="newDocInput" placeholder="أدخل اسم الطبيب الجديد هنا...">
+            <button class="btn btn-add" onclick="addNewDoctor()"><i class="fas fa-plus"></i> إضافة للسجل</button>
+        </div>
+        <div class="doctor-container" id="doctorChips"></div>
+    </div>
+
+    <div class="card">
+        <h3><i class="fas fa-file-medical"></i> تسجيل حالة جديدة</h3>
+        <div class="form-grid">
+            <input type="text" id="caseNum" placeholder="رقم الحالة">
+            <select id="docSelect"><option value="">اختر الطبيب...</option></select>
+            <input type="text" id="patName" placeholder="اسم المريض">
+            <select id="caseType">
+                <option value="0">اختر نوع العمل...</option>
+                <option value="25000">Z/full anatomy (25,000)</option>
+                <option value="30000">Z/Vita (30,000)</option>
+                <option value="35000">Z/Gc (35,000)</option>
+                <option value="60000">Z/E-Max (60,000)</option>
+                <option value="60000">Inlay-onlay (60,000)</option>
+                <option value="5000">Temporary (5,000)</option>
+                <option value="20000">Ceramic (20,000)</option>
+                <option value="50000">DSD (50,000)</option>
+                <option value="10000">Retainer (10,000)</option>
+                <option value="10000">Night guard (10,000)</option>
+                <option value="125000">Complete denture (125,000)</option>
+                <option value="15000">Partial Denture (10k+5k)</option>
+            </select>
+            <input type="number" id="units" value="1" min="1">
+            <input type="date" id="caseDate">
+            <button class="btn btn-add" onclick="saveCase()"><i class="fas fa-save"></i> حفظ العمل</button>
+        </div>
+    </div>
+
+    <div class="card" style="display: flex; justify-content: space-between; align-items: center; background: #eef2f1;">
+        <div style="display:flex; gap: 10px; align-items:center; flex:1">
+            <i class="fas fa-search" style="color: var(--primary)"></i>
+            <input type="text" id="searchInput" onkeyup="renderTable()" placeholder="ابحث عن دكتور، مريض، أو رقم حالة..." style="max-width: 400px; background: white;">
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-print" onclick="window.print()"><i class="fas fa-print"></i> طباعة الكشف</button>
+            <button class="btn btn-backup" onclick="exportData()"><i class="fas fa-download"></i> نسخة احتياطية</button>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="print-only" style="text-align: center; border-bottom: 3px solid var(--primary); padding-bottom: 20px; margin-bottom: 30px;">
+        <h1 style="color: var(--primary); font-size: 40px; margin: 0;">Emerald Dental Lab</h1>
+        <p style="font-size: 20px; font-weight: bold; margin: 5px 0;">الموصل - حي الأمن | كشف حساب فني</p>
+        <h2 id="printDocName" style="background: #f0f0f0; display: inline-block; padding: 10px 30px; border-radius: 10px; margin-top: 15px;"></h2>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>رقم الحالة</th>
+                    <th>الطبيب</th>
+                    <th>المريض</th>
+                    <th>نوع العمل</th>
+                    <th>العدد</th>
+                    <th>الإجمالي (د.ع)</th>
+                    <th>التاريخ</th>
+                    <th class="no-print">إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="5">المجموع الكلي النهائي:</td>
+                    <td id="grandTotal">0</td>
+                    <td colspan="2">دينار عراقي</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="thanks-note" style="display: none;">
+        دكتورنا العزيز، شكراً لثقتكم بمختبرنا.. نسعى دائماً لتقديم الأفضل لكم.
+    </div>
+</div>
+
+<div class="footer-welcome no-print">
+    <i class="fas fa-heart" style="color: #e74c3c; font-size: 30px; display: block; margin-bottom: 10px;"></i>
+    أهلاً بك في مختبر إميرالد للأسنان، نسعد بخدمتكم دائماً
+</div>
+
+<script>
+    // تهيئة البيانات من الذاكرة
+    let cases = JSON.parse(localStorage.getItem('emerald_pro_cases')) || [];
+    let doctors = JSON.parse(localStorage.getItem('emerald_pro_docs')) || [];
+    let currentDocFilter = "";
+
+    // إضافة طبيب جديد
+    function addNewDoctor() {
+        const name = document.getElementById('newDocInput').value.trim();
+        if (name && !doctors.includes(name)) {
+            doctors.push(name);
+            saveToStorage();
+            document.getElementById('newDocInput').value = "";
+            renderDoctorUI();
+            Swal.fire({ icon: 'success', title: 'تمت الإضافة', text: `تم إضافة الدكتور ${name} للسجل`, timer: 1500 });
+        } else if (!name) {
+            Swal.fire('خطأ', 'يرجى كتابة اسم الدكتور أولاً', 'error');
+        } else {
+            Swal.fire('تنبيه', 'هذا الدكتور موجود مسبقاً في السجل', 'info');
+        }
+    }
+
+    function renderDoctorUI() {
+        const container = document.getElementById('doctorChips');
+        const select = document.getElementById('docSelect');
+        container.innerHTML = `<div class="doc-chip ${currentDocFilter===''?'active':''}" onclick="setFilter('')">عرض الكل</div>`;
+        select.innerHTML = '<option value="">اختر الطبيب...</option>';
+
+        doctors.sort().forEach(doc => {
+            container.innerHTML += `<div class="doc-chip ${currentDocFilter===doc?'active':''}" onclick="setFilter('${doc}')">${doc}</div>`;
+            select.innerHTML += `<option value="${doc}">${doc}</option>`;
+        });
+    }
+
+    function setFilter(doc) {
+        currentDocFilter = doc;
+        document.getElementById('printDocName').innerText = doc ? `كشف حساب الدكتور: ${doc}` : "كشف حساب عام لجميع الحالات";
+        renderDoctorUI();
+        renderTable();
+    }
+
+    // حفظ حالة
+    function saveCase() {
+        const doc = document.getElementById('docSelect').value;
+        const price = parseInt(document.getElementById('caseType').value);
+        const units = parseInt(document.getElementById('units').value);
+
+        if (!doc || price === 0) {
+            Swal.fire('بيانات ناقصة', 'يرجى اختيار الطبيب ونوع العمل بدقة', 'warning');
+            return;
+        }
+
+        const newCase = {
+            id: Date.now(),
+            num: document.getElementById('caseNum').value || "بدون رقم",
+            doc: doc,
+            pat: document.getElementById('patName').value || "غير محدد",
+            type: document.getElementById('caseType').options[document.getElementById('caseType').selectedIndex].text.split('(')[0],
+            units: units,
+            total: price * units,
+            date: document.getElementById('caseDate').value || new Date().toLocaleDateString('ar-IQ')
+        };
+
+        cases.push(newCase);
+        saveToStorage();
+        renderTable();
+        Swal.fire({ icon: 'success', title: 'تم الحفظ', showConfirmButton: false, timer: 1000 });
+        
+        // مسح الحقول
+        document.getElementById('caseNum').value = "";
+        document.getElementById('patName').value = "";
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        tbody.innerHTML = "";
+        let total = 0;
+
+        cases.slice().reverse().forEach(item => {
+            const matchesSearch = item.doc.toLowerCase().includes(search) || 
+                                item.pat.toLowerCase().includes(search) || 
+                                item.num.toLowerCase().includes(search);
+            const matchesFilter = currentDocFilter === "" || item.doc === currentDocFilter;
+
+            if (matchesSearch && matchesFilter) {
+                total += item.total;
+                tbody.innerHTML += `
+                    <tr>
+                        <td><b>${item.num}</b></td>
+                        <td>${item.doc}</td>
+                        <td>${item.pat}</td>
+                        <td>${item.type}</td>
+                        <td><span style="background:#eee; padding:5px 10px; border-radius:5px">${item.units}</span></td>
+                        <td style="color:var(--primary); font-weight:bold">${item.total.toLocaleString()}</td>
+                        <td>${item.date}</td>
+                        <td class="no-print">
+                            <button onclick="deleteCase(${item.id})" style="color:#e74c3c; border:none; background:none; cursor:pointer; font-size:18px">
+                                <i class="fas fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+        });
+        document.getElementById('grandTotal').innerText = total.toLocaleString();
+    }
+
+    function deleteCase(id) {
+        Swal.fire({
+            title: 'هل أنت متأكد؟',
+            text: "لا يمكن التراجع عن حذف هذه الحالة من السجل",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#0a5c44',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'نعم، احذفها',
+            cancelButtonText: 'إلغاء'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                cases = cases.filter(c => c.id !== id);
+                saveToStorage();
+                renderTable();
+                Swal.fire('تم الحذف', 'تم إزالة الحالة من النظام', 'success');
+            }
+        });
+    }
+
+    function exportData() {
+        const dataStr = JSON.stringify({ cases, doctors });
+        const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', `Emerald_Backup_${new Date().toLocaleDateString()}.json`);
+        linkElement.click();
+    }
+
+    function saveToStorage() {
+        localStorage.setItem('emerald_pro_cases', JSON.stringify(cases));
+        localStorage.setItem('emerald_pro_docs', JSON.stringify(doctors));
+    }
+
+    // تهيئة عند التشغيل
+    window.onload = () => {
+        renderDoctorUI();
+        renderTable();
+        document.getElementById('printDocName').innerText = "كشف حساب عام لجميع الحالات";
+    };
+</script>
+
+</body>
+</html>
